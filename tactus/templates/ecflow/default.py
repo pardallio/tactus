@@ -47,6 +47,7 @@ def parse_ecflow_vars():
         "ECF_TRYNO": os.environ["ECF_TRYNO"],
         "ECF_RID": os.environ["ECF_RID"],
         "ECF_TIMEOUT": os.environ["ECF_TIMEOUT"],
+        "YMD": os.environ.get("YMD"),
         "BASETIME": os.environ["BASETIME"],
         "VALIDTIME": os.environ["VALIDTIME"],
         "LOGLEVEL": os.environ["LOGLEVEL"],
@@ -91,7 +92,32 @@ def default_main(kwargs: dict):
                 args_dict.update({parts[0]: parts[1]})
             else:
                 logger.debug("Could not convert ARGS:{} to dict, skip it", arg)
+    
+    joboutdir=config["collectlogs.hourlogs.joboutdir"]
+    
+    if kwargs.get("YMD") != "":
+        start_date = as_datetime(config["general.times.start"]).date()
+        curr_date  = as_datetime(kwargs.get("YMD")).date()
+        date_delta = curr_date-start_date
 
+        valid_dttm = as_datetime(kwargs.get("VALIDTIME"))+date_delta
+        validtime  = valid_dttm.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        base_dttm =  as_datetime(kwargs.get("BASETIME"))+date_delta
+        basetime  =  base_dttm.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        joboutdir = os.path.join(joboutdir,"/@HH@@mm@")
+
+        if "bd_time" in args_dict:
+            bd_time =  as_datetime(args_dict["bd_time"])+date_delta
+            args_dict["bd_time"] = bd_time.strftime("%Y-%m-%dT%H:%M:%SZ")
+            print(start_date,bd_time,date_delta,args_dict["bd_time"])
+    else:
+        validtime =kwargs.get("VALIDTIME")
+        basetime = kwargs.get("BASETIME")
+        joboutdir = os.path.join(jouboutdir,"/@YYYY@@MM@@DD@@HH@@mm@")
+
+    
     # Update config based on ecflow settings
     config = config.copy(
         update={
@@ -99,13 +125,18 @@ def default_main(kwargs: dict):
             "task": {"args": args_dict},
             "general": {
                 "times": {
-                    "validtime": kwargs.get("VALIDTIME"),
-                    "basetime": kwargs.get("BASETIME"),
+                    "validtime": validtime,
+                    "basetime": basetime,
                 },
                 "keep_workdirs": bool(int(kwargs.get("KEEP_WORKDIRS"))),
                 "loglevel": loglevel,
             },
             "platform": {"tactus_home": kwargs.get("TACTUS_HOME")},
+            "collectlogs": {
+                "hourlogs":{
+                    "joboutdir" : joboutdir
+                }
+            },
         }
     )
 
