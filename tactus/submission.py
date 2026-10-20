@@ -166,7 +166,7 @@ class TaskSettings(object):
                 )
                 break
 
-         if "task_exceptions" in all_defs and task in all_defs["task_exceptions"]:
+        if "task_exceptions" in all_defs and task in all_defs["task_exceptions"]:
             logger.debug("Task task_exceptions for task {}", task)
             task_settings = self.update_task_setting(
                 task_settings, all_defs["task_exceptions"][task]
