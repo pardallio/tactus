@@ -25,6 +25,7 @@ from tactus.suites.base import (
     EcflowSuiteTask,
     EcflowSuiteTrigger,
     EcflowSuiteTriggers,
+    EcflowRepeatDate,
 )
 from tactus.suites.da_components import AssimilationFamily
 from tactus.suites.suite_utils import Cycles, lbc_times_generator, slaf_planner
@@ -1679,25 +1680,48 @@ class TimeDependentFamily(EcflowSuiteFamily):
         prev_interpolation_triggers = {}
         postcycle_families = {}
         unique_days = set()
-        day_family: EcflowSuiteFamily
+        cycles_family: EcflowSuiteFamily
+        
+        repeat=None
+        if config["suite_control.do_repeat"]:
+            first_cycle  = as_datetime(cycles.first_cycle)
+            last_cycle   = as_datetime(cycles.last_cycle)
+            cycle_length = as_timedelta(cycles.cycle_length)
+            if 24%int(cycle_length.seconds/3600) > 0:
+                raise ValueError(
+                    f"24 is not divisible by cycle_length ({cycle_length})")
+            repeat=EcflowRepeatDate(first_cycle,last_cycle,cycle_length.days)
+
+        cycles_family = EcflowSuiteFamily(
+            "Cycles",
+            parent,
+            ecf_files,
+            ecf_files_remotely=ecf_files_remotely,
+            repeat=repeat
+        )
+
 
         for cycle in cycles:
             if cycle.day not in unique_days:
-                day_family = EcflowSuiteFamily(
-                    cycle.day,
-                    parent,
-                    ecf_files,
-                    ecf_files_remotely=ecf_files_remotely,
-                )
+                # finished making cycle families for first day.
+                # in case of repeat only do families for 1 day
+                if repeat is not None and len(unique_days) == 1:
+                    break 
+
                 unique_days.add(cycle.day)
 
             time_variables = {
                 "BASETIME": cycle.basetime,
                 "VALIDTIME": cycle.validtime,
             }
+            if repeat is None:
+                time_family_name=f"{cycle.day}_{cycle.time}"
+            else:
+                time_family_name=cycle.time
+
             self._last_node = time_family = EcflowSuiteFamily(
-                cycle.time,
-                day_family,
+                time_family_name,
+                cycles_family,
                 ecf_files,
                 variables=time_variables,
                 ecf_files_remotely=ecf_files_remotely,
