@@ -159,6 +159,7 @@ class SuiteDefinition(object):
             "CONFIG": str(config_file),
             "TROIKA": troika,
             "TROIKA_CONFIG": troika_config,
+            "YMD":"",
             "BASETIME": starttime,
             "VALIDTIME": starttime,
             "TACTUS_HOME": tactus_home,
@@ -209,6 +210,9 @@ class EcflowNode:
         ] = None,
         mirror_config=None,
         add_var_trigger=None,
+        repeat: Optional[
+            Union["EcflowRepeatDate", "EcflowRepeatDateList"]
+        ] = None,
         remote_path=None,
         def_status=None,
         ecf_files_remotely=None,
@@ -226,6 +230,8 @@ class EcflowNode:
             trigger (Union[EcflowSuiteTriggers, List[EcflowNode], EcflowNode]):
                 Trigger. Defaults to None
             mirror_config (dict, optional): Variables for the mirror task
+            repeat ((Union[EcflowRepeatDate, EcflowRepeatDateList]):
+                Repeat for time dependent part. Defaults to None)
             add_var_trigger(dict): Dictionary to add trigger based on ECF-variable.
                 Defaults to None
             remote_path(str): path to the mirror node on the remote ecflow suite.
@@ -290,6 +296,8 @@ class EcflowNode:
                 logger.debug("key={} value={}", key, value)
                 if self.ecf_node is not None:
                     self.ecf_node.add_variable(key, value)
+        if repeat is not None:
+            self.ecf_node.add_repeat(repeat.repeat_date)
 
         if trigger is not None:
             # Add trigger to the node from an EcflowSuiteTriggers object
@@ -437,6 +445,7 @@ class EcflowNodeContainer(EcflowNode):
         ecf_files,
         variables=None,
         trigger=None,
+        repeat=None,
         def_status=None,
         ecf_files_remotely=None,
         cron=None,
@@ -471,6 +480,7 @@ class EcflowNodeContainer(EcflowNode):
             variables=variables,
             ecf_files=ecf_files,
             trigger=trigger,
+            repeat=repeat,
             def_status=def_status,
             ecf_files_remotely=ecf_files_remotely,
             cron=cron,
@@ -479,6 +489,21 @@ class EcflowNodeContainer(EcflowNode):
             remote_path=remote_path,
         )
 
+class EcflowRepeatDate:
+    """EcFlow RepeatDate attribute."""
+
+    def __init__(self, start_dttime, end_dttime,period):
+        """Create a EcFlow RepeatDate object.
+
+        Args:
+            days_of_week (list of int):  0-6, Sunday-Saturday
+            time   (datatime):  time to start
+        """
+        start_date = int(start_dttime.strftime("%Y%m%d"))
+        end_date = int(end_dttime.strftime("%Y%m%d"))
+        period=max(period,1)
+        logger.info("start_date: {}, end_date: {}", start_date, end_date)
+        self.repeat_date = ecflow.RepeatDate("YMD",start_date,end_date,period)
 
 class EcflowSuite(EcflowNodeContainer):
     """EcflowSuite."""
@@ -488,6 +513,7 @@ class EcflowSuite(EcflowNodeContainer):
         name,
         ecf_files,
         variables=None,
+        repeat=None,
         dry_run=False,
         def_status=None,
         ecf_files_remotely=None,
@@ -515,6 +541,7 @@ class EcflowSuite(EcflowNodeContainer):
             self.defs,
             ecf_files,
             variables=variables,
+            repeat=repeat,
             def_status=def_status,
             ecf_files_remotely=ecf_files_remotely,
         )
@@ -540,6 +567,7 @@ class EcflowSuiteFamily(EcflowNodeContainer):
         ecf_files,
         variables=None,
         trigger=None,
+        repeat=None,
         def_status=None,
         ecf_files_remotely=None,
         cron=None,
@@ -572,6 +600,7 @@ class EcflowSuiteFamily(EcflowNodeContainer):
             ecf_files,
             variables=variables,
             trigger=trigger,
+            repeat=repeat,
             def_status=def_status,
             ecf_files_remotely=ecf_files_remotely,
             cron=cron,
