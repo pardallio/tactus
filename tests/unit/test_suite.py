@@ -13,6 +13,7 @@ from tactus.derived_variables import set_times
 from tactus.submission import TaskSettings
 from tactus.suites.base import (
     EcflowSuite,
+    EcflowSuiteFamily,
     EcflowSuiteLimit,
     EcflowSuiteTrigger,
     EcflowSuiteTriggers,
@@ -335,6 +336,49 @@ class TestSuite:
         )
         def_file = f"{tmp_directory}/{suite_name}.def"
         defs.save_as_defs(def_file)
+
+    @pytest.mark.parametrize(
+        ("do_repeat", "families"),
+        [
+            (False, {"20220502_0000", "20220502_1200", "20220503_0000", "20220503_1200"}),
+            (True, {"0000", "1200"}),
+        ],
+    )
+    def test_cycles_family(self, default_config, tmp_path, mocker, do_repeat, families):
+        ecf_files = tmp_path / "ecf_files"
+        config = default_config.copy(
+            update={
+                "general": {
+                    "case": "test_cycles",
+                    "times": {
+                        "start": "2022-05-02T00:00:00Z",
+                        "end": "2022-05-03T12:00:00Z",
+                        "cycle_length": "PT12H",
+                    },
+                },
+                "scheduler": {
+                    "ecfvars": {
+                        "ecf_files": str(ecf_files),
+                        "ecf_jobout": str(tmp_path / "jobout"),
+                    }
+                },
+                "platform": {
+                    "tactus_home": f"{os.path.dirname(__file__)}/../..",
+                    "unix_group": "",
+                },
+                "suite_control": {"do_repeat": do_repeat},
+            }
+        )
+        config = config.copy(update=set_times(config))
+        spy = mocker.spy(EcflowSuiteFamily, "__init__")
+        TactusSuiteDefinition(config, dry_run=True)
+        # The families created directly under Cycles
+        names = set()
+        for call in spy.call_args_list:
+            args = dict(zip(("self", "name", "parent"), call.args), **call.kwargs)
+            if getattr(args.get("parent"), "name", None) == "Cycles":
+                names.add(args["name"])
+        assert names == families
 
 
 @pytest.mark.usefixtures("_module_mockers")

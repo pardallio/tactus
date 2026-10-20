@@ -1,59 +1,16 @@
 """Ecflow obs processing suite."""
 
-from datetime import timedelta
 from pathlib import Path
 
-from tactus.datetime_utils import as_datetime, as_timedelta
-from tactus.logs import logger
+from tactus.datetime_utils import as_timedelta
 from tactus.os_utils import tactusmakedirs
 from tactus.suites.base import (
     EcflowSuiteFamily,
-    EcflowSuiteRepeatDate,
     EcflowSuiteTask,
     SuiteDefinition,
 )
 from tactus.suites.obs_components import ObservationFamily
-from tactus.suites.suite_utils import Cycles
-
-ONE_DAY = timedelta(days=1)
-
-
-def daily_repeat(cycles, cycle_length):
-    """Return a daily YMD repeat and the cycles of its first day.
-
-    The first day spans 24 hours from the first cycle, so it may cross
-    midnight. Its cycle families are repeated for every date from the first
-    to the last cycle.
-
-    Args:
-        cycles (list): Cycle objects
-        cycle_length (timedelta): Cycle length
-
-    Returns:
-        tuple: EcflowSuiteRepeatDate and the cycles of the first day
-
-    Raises:
-        ValueError: The cycle length does not divide a day
-    """
-    if cycle_length > ONE_DAY or ONE_DAY % cycle_length:
-        raise ValueError(
-            f"A daily repeat needs a cycle length that divides a day, got {cycle_length}"
-        )
-    first = as_datetime(cycles[0].basetime)
-    last = as_datetime(cycles[-1].basetime)
-    day_cycles = [c for c in cycles if as_datetime(c.basetime) < first + ONE_DAY]
-    span = as_datetime(day_cycles[-1].basetime) - first
-
-    # Number of days after the first one, so that the last day contains `last`
-    offset = last - span - first
-    ndays = -(-offset // ONE_DAY) if offset > timedelta(0) else 0
-    if offset % ONE_DAY:
-        logger.warning(
-            "Repeat runs whole days: the last day ends at {}, not at {}",
-            first + ndays * ONE_DAY + span,
-            last,
-        )
-    return EcflowSuiteRepeatDate(first, first + ndays * ONE_DAY), day_cycles
+from tactus.suites.suite_utils import Cycles, daily_repeat
 
 
 class ObsprocSuiteDefinition(SuiteDefinition):

@@ -103,7 +103,7 @@ def default_main(kwargs: dict):
     # In a family with a YMD repeat, BASETIME, VALIDTIME and the boundary times
     # (bd_index_time_dict) hold the times of the first day of the repeat: move
     # them to the current day.
-    # The repeated cycle families are named by time only, under Cycles.
+    # The cycle families are under Cycles, named by time only when repeated.
     if kwargs.get("YMD"):
         start_date = as_datetime(config["general.times.start"]).date()
         curr_date = datetime.strptime(str(kwargs.get("YMD")), "%Y%m%d").date()
@@ -124,7 +124,7 @@ def default_main(kwargs: dict):
             "YMD={}: basetime {}, validtime {}", kwargs.get("YMD"), basetime, validtime
         )
     else:
-        joboutdir = os.path.join(joboutdir, "@YYYY@@MM@@DD@", "@HH@@mm@")
+        joboutdir = os.path.join(joboutdir, "Cycles", "@YYYY@@MM@@DD@_@HH@@mm@")
 
     # Update config based on ecflow settings
     config = config.copy(

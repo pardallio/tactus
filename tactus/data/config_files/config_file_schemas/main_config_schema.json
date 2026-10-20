@@ -274,7 +274,7 @@
           "type": "object",
           "properties": {
             "joboutdir": {
-              "description": "Job output dir of the suite. The ecflow template adds the cycle family: @YYYY@@MM@@DD@/@HH@@mm@, or Cycles/@HH@@mm@ in a YMD repeat.",
+              "description": "Job output dir of the suite. The ecflow template adds the cycle family: Cycles/@YYYY@@MM@@DD@_@HH@@mm@, or Cycles/@HH@@mm@ in a YMD repeat.",
               "type": "string"
             },
             "tarname": {
@@ -451,7 +451,7 @@
           "type": "boolean"
         },
         "do_repeat": {
-          "description": "Obsproc suite: define the cycles of one day in a Cycles family repeated over the dates (ecflow RepeatDate YMD) instead of one family per cycle. The cycle length must divide a day.",
+          "description": "Define the cycles of one day in the Cycles family and repeat it over the dates (ecflow RepeatDate YMD), instead of one family per cycle. The cycle length must divide a day. Not supported with mirror families.",
           "type": "boolean"
         },
         "do_obstable": {

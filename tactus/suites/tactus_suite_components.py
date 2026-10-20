@@ -27,7 +27,12 @@ from tactus.suites.base import (
     EcflowSuiteTriggers,
 )
 from tactus.suites.da_components import AssimilationFamily
-from tactus.suites.suite_utils import Cycles, lbc_times_generator, slaf_planner
+from tactus.suites.suite_utils import (
+    Cycles,
+    daily_repeat,
+    lbc_times_generator,
+    slaf_planner,
+)
 from tactus.toolbox import Platform
 
 
@@ -1728,26 +1733,41 @@ class TimeDependentFamily(EcflowSuiteFamily):
         prev_cycle_triggers = {}
         prev_interpolation_triggers = {}
         postcycle_families = {}
-        unique_days = set()
-        day_family: EcflowSuiteFamily
 
+        # With suite_control.do_repeat, only the cycles of the first day are
+        # defined, and the Cycles family is repeated over the dates (YMD).
+        repeat = None
+        day_cycles = None
+        if config.get("suite_control.do_repeat", False):
+            if self.has_mirror_family(config):
+                raise ValueError("Mirror families do not support suite_control.do_repeat")
+            repeat, day_cycles = daily_repeat(
+                list(cycles), as_timedelta(config["general.times.cycle_length"])
+            )
+
+        cycles_family = EcflowSuiteFamily(
+            "Cycles",
+            parent,
+            ecf_files,
+            repeat=repeat,
+            ecf_files_remotely=ecf_files_remotely,
+        )
+
+        # Iterate over the Cycles object itself: the families below read its
+        # current cycle (e.g. InterpolationFamily for the first cycle).
         for cycle in cycles:
-            if cycle.day not in unique_days:
-                day_family = EcflowSuiteFamily(
-                    cycle.day,
-                    parent,
-                    ecf_files,
-                    ecf_files_remotely=ecf_files_remotely,
-                )
-                unique_days.add(cycle.day)
+            if day_cycles is not None and cycle not in day_cycles:
+                break
 
+            # The date is in YMD when repeating, so only the time names the family
+            name = cycle.time if repeat is not None else f"{cycle.day}_{cycle.time}"
             time_variables = {
                 "BASETIME": cycle.basetime,
                 "VALIDTIME": cycle.validtime,
             }
             self._last_node = time_family = EcflowSuiteFamily(
-                cycle.time,
-                day_family,
+                name,
+                cycles_family,
                 ecf_files,
                 variables=time_variables,
                 ecf_files_remotely=ecf_files_remotely,
@@ -1778,10 +1798,8 @@ class TimeDependentFamily(EcflowSuiteFamily):
                     )
 
                     if self.active_mirror(config, "globalDT"):
-                        path_globaldt = "{0}/{1}/{2}/Mirrors/{3}".format(
-                            parent.path,
-                            cycle.day,
-                            cycle.time,
+                        path_globaldt = "{0}/Mirrors/{1}".format(
+                            time_family.path,
                             config["scheduler.mirror_globalDT"]["remote_path"].split("/")[
                                 -1
                             ],
@@ -1795,10 +1813,8 @@ class TimeDependentFamily(EcflowSuiteFamily):
                             }
 
                     if self.active_mirror(config, "offline"):
-                        path_offline = "{0}/{1}/{2}/Mirrors/{3}".format(
-                            parent.path,
-                            cycle.day,
-                            cycle.time,
+                        path_offline = "{0}/Mirrors/{1}".format(
+                            time_family.path,
                             config["scheduler.mirror_offline"]["remote_path"].split("/")[
                                 -1
                             ],
@@ -1811,10 +1827,8 @@ class TimeDependentFamily(EcflowSuiteFamily):
                             }
 
                     if self.active_mirror(config, "host_case"):
-                        path_offline = "{0}/{1}/{2}/Mirrors/{3}".format(
-                            parent.path,
-                            cycle.day,
-                            cycle.time,
+                        path_offline = "{0}/Mirrors/{1}".format(
+                            time_family.path,
                             config["scheduler.mirror_host_case"]["remote_path"].split(
                                 "/"
                             )[-1],
