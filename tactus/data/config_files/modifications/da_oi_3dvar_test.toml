@@ -1,11 +1,11 @@
 [general.times]
   start = "2025-02-09T00:00:00Z"
-  end = "2025-02-09T03:00:00Z"
-  cycle_length = "PT3H"
-  forecast_range = "PT3H"
+  end = "2025-02-19T00:00:00Z"
+  cycle_length = "PT12H"
+  forecast_range = "PT12H"
 
 [da]
-  bgcycle = "2025020900"
+  bgcycle = "2025-02-09T00:00:00Z"
 
 [da.upper_air]
   active = true

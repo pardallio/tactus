@@ -7,6 +7,8 @@ CANARI (surface OI) + 3D-Var upper-air DA cycle.
 
 from typing import List
 
+from tactus.datetime_utils import as_datetime
+
 from ..submission import TaskSettings
 from .base import EcflowSuiteFamily, EcflowSuiteTask
 from .suite_utils import combine_triggers
@@ -379,12 +381,18 @@ class AssimilationFamily(EcflowSuiteFamily):
         # avoids that limitation while keeping the expression runtime-visible.
         # NOTE: for repeat YMD, IS_BGCYCLE would need to be a derived variable
         # (computed from the repeat counter) rather than a generation-time constant.
-        bgcycle = config.get("da.bgcycle", "")
-        if bgcycle and len(bgcycle) == 10:
-            bgcycle_iso = (
-                f"{bgcycle[:4]}-{bgcycle[4:6]}-{bgcycle[6:8]}T{bgcycle[8:10]}:00:00Z"
-            )
-            is_bgcycle = 1 if cycle_basetime == bgcycle_iso else 0
+        repeat_cycles = config.get("suite_control.do_repeat", False)
+        
+        bgcycle = as_datetime(config["da.bgcycle"])
+        cycle_basetime = as_datetime(cycle_basetime)
+
+        if repeat_cycles:
+            bgcycle_int = bgcycle.day + 100*bgcycle.month + 10000*bgcycle.year 
+            self.ecf_node.add_variable("BGCYCLE", int(bgcycle_int))
+            self.ecf_node.add_complete("Assimilation:BGCYCLE == :YMD")
+        else:
+            is_bgcycle = 1 if cycle_basetime == bgcycle else 0
+            print(cycle_basetime , bgcycle )
             self.ecf_node.add_variable("IS_BGCYCLE", is_bgcycle)
             self.ecf_node.add_complete("Assimilation:IS_BGCYCLE == 1")
 
