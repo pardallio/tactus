@@ -1,8 +1,8 @@
 [general.times]
   start = "2025-02-09T00:00:00Z"
-  end = "2025-02-09T03:00:00Z"
-  cycle_length = "PT3H"
-  forecast_range = "PT3H"
+  end = "2025-02-19T00:00:00Z"
+  cycle_length = "PT12H"
+  forecast_range = "PT12H"
 
 [platform]
   obs_dir = "/scratch/sis/da/obs/@YYYY@/@MM@/@DD@"
@@ -30,6 +30,7 @@
 
 [suite_control]
   do_assimilation = true
+  do_repeat = true
   mode = "start"
 
 [domain]

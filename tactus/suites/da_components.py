@@ -5,7 +5,10 @@ CANARI (surface OI) + 3D-Var upper-air DA cycle.
 
 """
 
+from datetime import datetime
 from typing import List
+
+from tactus.datetime_utils import as_datetime
 
 from ..submission import TaskSettings
 from .base import EcflowSuiteFamily, EcflowSuiteTask
@@ -193,7 +196,7 @@ class AssimilationFamily(EcflowSuiteFamily):
                 ``InitializationFamily`` so that FirstGuess is ready).
             ecf_files_remotely: Remote ecf script path prefix.
             cycle_basetime: ISO basetime string for this specific cycle,
-                used to set IS_BGCYCLE at generation time.
+                used to skip the family on the bgcycle.
         """
         super().__init__(
             "Assimilation",
@@ -203,21 +206,26 @@ class AssimilationFamily(EcflowSuiteFamily):
             ecf_files_remotely=ecf_files_remotely,
         )
 
-        # Cold-start skip: set IS_BGCYCLE=1 on the bgcycle, 0 otherwise.
-        # The ecFlow complete expression fires only when IS_BGCYCLE == 1,
-        # bypassing all DA tasks for that slot (forecast uses first-guess).
-        # ecFlow string comparison (eq) is unsupported; integer IS_BGCYCLE
-        # avoids that limitation while keeping the expression runtime-visible.
-        # NOTE: for repeat YMD, IS_BGCYCLE would need to be a derived variable
-        # (computed from the repeat counter) rather than a generation-time constant.
+        # Cold-start skip: the Assimilation family is completed on the bgcycle
+        # (da.bgcycle, YYYYMMDDHH) and the forecast uses the first guess.
+        # ecFlow has no string comparison, so integers are compared.
         bgcycle = config.get("da.bgcycle", "")
-        if bgcycle and len(bgcycle) == 10:
-            bgcycle_iso = (
-                f"{bgcycle[:4]}-{bgcycle[4:6]}-{bgcycle[6:8]}T{bgcycle[8:10]}:00:00Z"
-            )
-            is_bgcycle = 1 if cycle_basetime == bgcycle_iso else 0
-            self.ecf_node.add_variable("IS_BGCYCLE", is_bgcycle)
-            self.ecf_node.add_complete("Assimilation:IS_BGCYCLE == 1")
+        if bgcycle and len(bgcycle) == 10 and self.ecf_node is not None:
+            bgcycle_time = datetime.strptime(bgcycle, "%Y%m%d%H")
+            basetime = as_datetime(cycle_basetime)
+            if config.get("suite_control.do_repeat", False):
+                # The date of a repeated cycle is only known at run time (YMD,
+                # the date of the first cycle of the day). Complete the family
+                # at the time of day of the bgcycle when YMD reaches its date.
+                if basetime.strftime("%H%M") == bgcycle_time.strftime("%H%M"):
+                    start = as_datetime(config["general.times.start"])
+                    ymd = bgcycle_time.date() - (basetime.date() - start.date())
+                    self.ecf_node.add_variable("BGCYCLE", int(ymd.strftime("%Y%m%d")))
+                    self.ecf_node.add_complete("Assimilation:BGCYCLE == :YMD")
+            else:
+                is_bgcycle = int(basetime.strftime("%Y%m%d%H") == bgcycle)
+                self.ecf_node.add_variable("IS_BGCYCLE", is_bgcycle)
+                self.ecf_node.add_complete("Assimilation:IS_BGCYCLE == 1")
 
         # Surface OI chain
         surface_family = None

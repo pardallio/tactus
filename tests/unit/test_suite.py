@@ -77,6 +77,8 @@ class _FakeEcflowNode:
         self.defstatus = None
         self.mirror = None
         self.children = []
+        self.completes = []
+        self.repeat = None
 
     def add_family(self, name):
         child = _FakeEcflowNode(name, "family", f"{self.path}/{name}")
@@ -95,7 +97,10 @@ class _FakeEcflowNode:
         self.triggers.append(trigger_string)
 
     def add_complete(self, complete_string):
-        pass
+        self.completes.append(complete_string)
+
+    def add_repeat(self, repeat):
+        self.repeat = repeat
 
     def add_cron(self, cron):
         self.crons.append(cron)
@@ -148,8 +153,14 @@ class _FakeMirrorAttr:
         self.args = args
 
 
+class _FakeRepeatDate:
+    def __init__(self, *args):
+        self.args = args
+
+
 class _FakeEcflowModule:
     Defs = _FakeEcflowDefs
+    RepeatDate = _FakeRepeatDate
     Defstatus = _FakeDefstatus
     Cron = _FakeCron
     MirrorAttr = _FakeMirrorAttr
@@ -992,6 +1003,90 @@ class TestSuiteWithEcflowNode:
 
         def_file = f"{tmp_directory}/{suite_name}_fake.def"
         defs.save_as_defs(def_file)
+
+    @pytest.mark.parametrize(
+        ("do_repeat", "start", "bgcycle", "expected"),
+        [
+            # one family per cycle: IS_BGCYCLE marks the bgcycle
+            (
+                False,
+                "2022-05-02T00:00:00Z",
+                "2022050212",
+                {"20220502_0000": {"IS_BGCYCLE": 0}, "20220502_1200": {"IS_BGCYCLE": 1}},
+            ),
+            # repeat: BGCYCLE holds the YMD of the bgcycle, at its time of day
+            (
+                True,
+                "2022-05-02T00:00:00Z",
+                "2022050312",
+                {"0000": {}, "1200": {"BGCYCLE": 20220503}},
+            ),
+            # repeat over days crossing midnight: the 0000 family runs the day
+            # after YMD
+            (
+                True,
+                "2022-05-01T12:00:00Z",
+                "2022050300",
+                {"1200": {}, "0000": {"BGCYCLE": 20220502}},
+            ),
+        ],
+    )
+    def test_bgcycle(
+        self, default_config, tmp_path, fake_ecflow, do_repeat, start, bgcycle, expected
+    ):
+        assert fake_ecflow is not None
+        config = default_config.copy(
+            update={
+                "general": {
+                    "case": "test_bgcycle",
+                    "times": {
+                        "start": start,
+                        "end": "2022-05-03T12:00:00Z",
+                        "cycle_length": "PT12H",
+                    },
+                },
+                "scheduler": {
+                    "ecfvars": {
+                        "ecf_files": str(tmp_path / "ecf_files"),
+                        "ecf_jobout": str(tmp_path / "jobout"),
+                    }
+                },
+                "platform": {
+                    "tactus_home": f"{os.path.dirname(__file__)}/../..",
+                    "unix_group": "",
+                },
+                "suite_control": {
+                    "do_marsprep": False,
+                    "interpolate_boundaries": False,
+                    "do_assimilation": True,
+                    "do_repeat": do_repeat,
+                },
+                "da": {"bgcycle": bgcycle},
+            }
+        )
+        config = config.copy(update=set_times(config))
+        defs = TactusSuiteDefinition(config, dry_run=False)
+
+        def find(node, name):
+            if node.name == name:
+                return node
+            return next(
+                (n for c in node.children if (n := find(c, name)) is not None), None
+            )
+
+        cycles = find(defs.suite.ecf_node, "Cycles")
+        assert (cycles.repeat is not None) == do_repeat
+        if do_repeat:
+            assert cycles.repeat.args[0] == "YMD"
+        for family, variables in expected.items():
+            assimilation = find(find(cycles, family), "Assimilation")
+            found = {
+                k: v
+                for k, v in assimilation.variables.items()
+                if k in ("IS_BGCYCLE", "BGCYCLE")
+            }
+            assert found == variables
+            assert bool(assimilation.completes) == bool(variables)
 
     def test_mirror_globaldt_and_offline(
         self, default_config, tmp_directory, fake_ecflow
