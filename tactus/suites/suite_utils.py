@@ -8,8 +8,6 @@ from ..datetime_utils import as_datetime, as_timedelta
 from ..logs import logger
 from .base import EcflowSuiteRepeatDate
 
-ONE_DAY = timedelta(days=1)
-
 
 @dataclass(frozen=True, kw_only=True)
 class Cycle:
@@ -336,22 +334,24 @@ def daily_repeat(cycles, cycle_length):
     Raises:
         ValueError: The cycle length does not divide a day
     """
-    if cycle_length > ONE_DAY or ONE_DAY % cycle_length:
+    if cycle_length > timedelta(days=1) or timedelta(days=1) % cycle_length:
         raise ValueError(
             f"A daily repeat needs a cycle length that divides a day, got {cycle_length}"
         )
     first = as_datetime(cycles[0].basetime)
     last = as_datetime(cycles[-1].basetime)
-    day_cycles = [c for c in cycles if as_datetime(c.basetime) < first + ONE_DAY]
+    day_cycles = [
+        c for c in cycles if as_datetime(c.basetime) < first + timedelta(days=1)
+    ]
     span = as_datetime(day_cycles[-1].basetime) - first
 
     # Number of days after the first one, so that the last day contains `last`
     offset = last - span - first
-    ndays = -(-offset // ONE_DAY) if offset > timedelta(0) else 0
-    if offset % ONE_DAY:
+    ndays = -(-offset // timedelta(days=1)) if offset > timedelta(0) else 0
+    if offset % timedelta(days=1):
         logger.warning(
             "Repeat runs whole days: the last day ends at {}, not at {}",
-            first + ndays * ONE_DAY + span,
+            first + ndays * timedelta(days=1) + span,
             last,
         )
-    return EcflowSuiteRepeatDate(first, first + ndays * ONE_DAY), day_cycles
+    return EcflowSuiteRepeatDate(first, first + ndays * timedelta(days=1)), day_cycles
