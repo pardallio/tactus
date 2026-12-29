@@ -11,25 +11,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Add `IALDataFetch` task, `FetchDataSuiteDefinition` suite and `tactus fetch-data` command cloning IAL-data and pulling its dvc data. [#279](https://github.com/ACCORD-NWP/tactus/pull/279)(@pardallio)
-- Add experimental data assimilation chain with surface OI (CANARI, BlendSur) and upper-air 3D-Var (OopsVar), using its own binaries and static data for now. [#309](https://github.com/ACCORD-NWP/tactus/pull/309)(@bstrajnar, @pardallio)
-- Add possibility to set plugin from command line [#305](https://github.com/ACCORD-NWP/tactus/pull/305)(@trygveasp)
-- Add inverted norm checker [#213](https://github.com/ACCORD-NWP/tactus/pull/213)(@uandrae)
-- Optional near-real-time CAMS aerosols in the lateral boundaries, only for CY49t2. [#292](https://github.com/ACCORD-NWP/tactus/pull/292)(@kastelecn)
-- Support for HRES boundaries with GRIB2 encoded surface fields (`HRES_GRIB2`): soil layer fields are retrieved into the SURFEX input and `lnsp` is not the first ICMSH field, as it has no `pv`. Prepared the same for the global DT (`atos_bologna_DT_GRIB2`, placeholder expver and switch date). [#PR](https://github.com/ACCORD-NWP/tactus/pull/PR)(@kastelecn)
-- Reference checker: output results to Ciboulai server [#294](https://github.com/ACCORD-NWP/tactus/pull/294/) (@dhaumont)
-- Add `suite_control.do_repeat` to run the cycles of one day in a daily ecFlow YMD repeat. [#XXX](https://github.com/ACCORD-NWP/tactus/pull/XXX)(@pardallio)
 
 ### Changed
 - Read the physiographic data on ATOS from the shared IAL-physiodata copy (`/ec/project/accord/IAL-physiodata/data`). ECOCLIMAP-SG-ML is still read from the tactus static data, through the new `platform.ecosg_ml_data_path`. [#279](https://github.com/ACCORD-NWP/tactus/pull/279)(@pardallio)
 - Map the ATOS static data paths (`rrtm_dir`, `ncdir`, `rttov_coefdir`, `eclipse_data_dir`, `ecoclimap_bin_dir`) to the IAL-data layout. The data not yet in IAL-data (BATOR, wind farms, `climate_fields_mir`, ecoclimap, OSM) are read from the tactus static data, and `climate_fields_mir` is a new platform path. [#279](https://github.com/ACCORD-NWP/tactus/pull/279)(@pardallio)
 - Read the static data of the data assimilation from IAL-data and IAL-config (`platform.ial_config_dir`) instead of `platform.da_const_dir`, which only keeps the screening `errgrib` files and the B-matrix. Link the AMSU emissivity atlases of the current month. [#279](https://github.com/ACCORD-NWP/tactus/pull/279)(@pardallio)
 - Rename `platform.climdata` (`@CLIMDATA@`) to `platform.physiodata` (`@PHYSIODATA@`). [#279](https://github.com/ACCORD-NWP/tactus/pull/279)(@pardallio)
+
+## [1.6.0] - 2026-12-21
+
+### Added
+- Add experimental data assimilation chain with surface OI (CANARI, BlendSur) and upper-air 3D-Var (OopsVar), using its own binaries and static data for now. [#309](https://github.com/ACCORD-NWP/tactus/pull/309)(@bstrajnar, @pardallio)
+- Add possibility to set plugin from command line [#305](https://github.com/ACCORD-NWP/tactus/pull/305)(@trygveasp)
+- Add inverted norm checker [#213](https://github.com/ACCORD-NWP/tactus/pull/213)(@uandrae)
+- Optional near-real-time CAMS aerosols in the lateral boundaries, only for CY49t2. [#292](https://github.com/ACCORD-NWP/tactus/pull/292)(@kastelecn)
+- Support for HRES boundaries with GRIB2 encoded surface fields (`HRES_GRIB2`): soil layer fields are retrieved into the SURFEX input and `lnsp` is not the first ICMSH field, as it has no `pv`. Prepared the same for the global DT (`atos_bologna_DT_GRIB2`, placeholder expver and switch date). [#PR](https://github.com/ACCORD-NWP/tactus/pull/PR)(@kastelecn)
+- Reference checker: output results to Ciboulai server [#294](https://github.com/ACCORD-NWP/tactus/pull/294/) (@dhaumont)
+- Add `suite_control.do_repeat` to run the cycles of one day in a daily ecFlow YMD repeat. [#312](https://github.com/ACCORD-NWP/tactus/pull/312)(@pardallio)
+
+### Changed
+- Update IAL version to CY50T3 and ttr references to v1.6.0 [#342](https://github.com/ACCORD-NWP/tactus/pull/342)(@uandrae)
 - Use single ecf_host on atos_bologna [#327](https://github.com/ACCORD-NWP/tactus/pull/327)(@uandrae)
 - Update gl package reference and the reference checker xtool signal handling [#317](https://github.com/ACCORD-NWP/tactus/pull/317)(@uandrae)
 - Update PR instructions for the case of norm changes [\#319](https://github.com/ACCORD-NWP/tactus/pull/319)(@uandrae)
-- Update IAL reference to CY50T2\_T3rc.01. [#313](https://github.com/ACCORD-NWP/tactus/pull/313)(@uandrae)
 - Activate SST/SIC for HARMONIE\_AROME cy50t2. [\#137](https://github.com/ACCORD-NWP/tactus/pull/137)(@kastelecn)
-- Put the cycle families of the main suite under a `Cycles` family, pass the boundaries to the tasks as offsets to the basetime (`bd_index_offset_dict`), and name the LBC families by the indices of their boundaries (`LBC_0_to_0`, `LBC_1_to_1`, ...). [#XXX](https://github.com/ACCORD-NWP/tactus/pull/XXX)(@pardallio)
+- Put the cycle families of the main suite under a `Cycles` family, pass the boundaries to the tasks as offsets to the basetime (`bd_index_offset_dict`), and name the LBC families by the indices of their boundaries (`LBC_0_to_0`, `LBC_1_to_1`, ...). [#312](https://github.com/ACCORD-NWP/tactus/pull/312)(@pardallio)
 - Always produce LBC for t=0 [#330](https://github.com/ACCORD-NWP/tactus/pull/330)(@uandrae)
 - Restructure csc config settings per cycle. [#229](https://github.com/ACCORD-NWP/tactus/issues/229)(@uandrae)
 
