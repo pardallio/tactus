@@ -7,7 +7,7 @@
   upd_sst_sic = false
 
 [platform]
-  rttov_coefdir = "@STATIC_DATA@/satellite/rtcoef_rttov12/harm_coef/"
+  rttov_coefdir = "/ec/project/accord/tactus/satellite/rtcoef_rttov12/harm_coef/"
 
 [submission]
   bindir = "@INSTALL_DIR@/@CYCLE@/@IAL_VERSION@/bin"
