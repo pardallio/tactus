@@ -9,6 +9,7 @@
   compile = false
 
 [platform]
+  pgd_data_path = "/ec/project/accord/tactus/climate/PGD"
   rttov_coefdir = "/ec/project/accord/tactus/satellite/rtcoef_rttov12/harm_coef/"
 
 [submission]
