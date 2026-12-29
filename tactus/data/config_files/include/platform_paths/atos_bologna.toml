@@ -12,7 +12,6 @@
   da_const_dir = "/perm/sis/da/const"
   e923_data = "@PHYSIODATA@/E923_DATA"
   eclipse_data_dir = "@STATIC_DATA@/sun_moon"
-  ecoclim_data_path = "/ec/project/accord/tactus/climate/ecoclimap"
   ecoclimap_bin_dir = "@STATIC_DATA@/surfex/ecoclimap_covers"
   ecosg_data_path = "@PHYSIODATA@/ECOCLIMAP-SG"
   ecosg_ml_data_path = "/ec/project/accord/tactus/climate/ECOCLIMAP-SG-ML"
