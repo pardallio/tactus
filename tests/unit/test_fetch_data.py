@@ -332,7 +332,8 @@ def test_ecoclimapsgml_data_path(host, expected):
         Path(__file__).parents[2]
         / "tactus/data/config_files/modifications/pgd/use_ecoclimapsgml.toml"
     )
-    config = config.copy(update=ParsedConfig.from_file(mod_file, json_schema={}))
+    # Pass a plain dict, on python 3.10 a config mapping replaces whole sections
+    config = config.copy(update=ParsedConfig.from_file(mod_file, json_schema={}).dict())
     platform = Platform(config)
 
     assert platform.substitute("@ECOSG_DATA_PATH@") == platform.substitute(expected)
