@@ -47,6 +47,14 @@
         }
       },
       "False": {
+        "macros": {
+          "VTYPE": {
+            "fmt": "02d"
+          },
+          "DECADE": {
+            "ntime": "NAM_DATA_ISBA#NTIME"
+          }
+        },
         "NAM_FRAC#LECOSG": {
           "True": {},
           "False": {
