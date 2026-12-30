@@ -9,10 +9,16 @@ sfx_io:
     CSURF_FILETYPE: "FA"
 
 sfx_pgd_isba_3l:
-  NAM_ISBA: {}
-  NAM_TREEDRAG: {}
+  NAM_ISBA:
+    CISBA: "3-L"
+    NGROUND_LAYER: 3
+    NPATCH: ${cfg:pgd.npatch}
 
-sfx_pgd_isba_dif:
+sfx_pgd_isba_dif_ecoclimap:
+  NAM_ISBA:
+    NPATCH: ${cfg:pgd.npatch}
+
+sfx_pgd_isba_dif_ecoclimap_sg:
   NAM_SGH_ISBAN:
    LSOC: True
   NAM_ISBA:
@@ -118,8 +124,25 @@ sfx_forecast:
   NAM_WRITE_SURF_ATM:
     LNOWRITE_TEXFILE: True
     LSPLIT_PATCH: True
+
+sfx_forecast_ecoclimap_sg:
   NAM_FRAC:
     LECOSG: True
+
+sfx_forecast_ecoclimap:
+  NAM_FRAC:
+    LECOSG: False
+  NAM_ISBA:
+    XUNIF_RUNOFFB: 0.2
+  NAM_ISBAN:
+    CSCOND: NP89
+  NAM_SEAFLUXN:
+    LPRECIP: False
+  NAM_SSON:
+    LDSH: True
+    LDSV: False
+  NAM_SURF_ATMN:
+    LVERTSHIFT: False
 
 sfx_selected_output:
   NAM_WRITE_DIAG_SURFN: {}
@@ -143,6 +166,21 @@ sfx_pgd_domain:
     XDY: "${cfg:domain.xdy}"
     XLATCEN: "${cfg:domain.xlatcen}"
     XLONCEN: "${cfg:domain.xloncen}"
+
+sfx_pgd_ecoclimap_base:
+  NAM_COVER:
+    YCOVER: "ecoclimap"
+    YCOVERFILETYPE: "DIRECT"
+  NAM_FRAC:
+    LECOSG: False
+
+sfx_pgd_ecoclimap_all_decade:
+  NAM_DATA_ISBA:
+    NTIME: 1
+
+sfx_pgd_ecoclimap_one_decade:
+  NAM_DATA_ISBA:
+    NTIME: 1
 
 sfx_pgd_ecoclimap_sg_base:
   NAM_COVER:
@@ -760,8 +798,6 @@ sfx_prep_flake:
   NAM_PREP_FLAKE: {}
 
 sfx_prep_isba:
-  NAM_FRAC:
-    LECOSG: True
   NAM_PREP_ISBA_SNOW: {}
   NAM_DIAG_ISBAN: {}
   NAM_PREP_ISBA: {}
@@ -807,16 +843,29 @@ sfx_prep:
     NHALO_PREP: 0
   NAM_PREP_WATFLUX:
     LWAT_SBL: False
-  NAM_PREP_ISBA_SNOW:
-    CSNOW: '3-L'
-    NSNOW_LAYER: 12
-    LSNOW_IDEAL: False
-    XWSNOW: 0
   NAM_SURF_ATM:
     LVERTSHIFT: True
   NAM_WRITE_SURF_ATM:
     LNOWRITE_TEXFILE: True
     LSPLIT_PATCH: True
+
+sfx_prep_isba_ecoclimap_sg:
+  NAM_FRAC:
+    LECOSG: True
+  NAM_PREP_ISBA_SNOW:
+    CSNOW: '3-L'
+    NSNOW_LAYER: 12
+    LSNOW_IDEAL: False
+    XWSNOW: 0
+
+sfx_prep_isba_ecoclimap:
+  NAM_FRAC:
+    LECOSG: False
+  NAM_ISBA:
+    XUNIF_RUNOFFB: 0.5
+    CISBA: '3-L'
+    CPHOTO: 'NON'
+    NGROUND_LAYER: 3
 
 sfx_teb_osm:
   NAM_PGD_SCHEMES:

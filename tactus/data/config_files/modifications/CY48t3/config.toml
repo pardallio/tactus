@@ -6,6 +6,9 @@
   fullpos_windpower = false
   upd_sst_sic = false
 
+[pgd]
+  ecoclimap_sg = true
+
 [platform]
   rttov_coefdir = "@STATIC_DATA@/satellite/rtcoef_rttov12/harm_coef/"
 

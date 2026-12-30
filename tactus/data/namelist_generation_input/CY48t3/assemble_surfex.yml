@@ -6,14 +6,15 @@ pgd_common:
   - sfx_split_patch
   - sfx_pgd_zs_topo
   - sfx_pgd_zs_filter
-  - sfx_pgd_isba_dif
+  - sfx_pgd_isba_3l
+  - sfx_pgd_isba_dif_@ECOCLIMAP_VERSION@
   - sfx_pgd_soilgrid_sand
   - sfx_pgd_soilgrid_clay
-  - sfx_pgd_ecoclimap_sg_base
+  - sfx_pgd_@ECOCLIMAP_VERSION@_base
 
 pgd:
   - ${pgd_common}
-  - sfx_pgd_ecoclimap_sg_@DECADES@
+  - sfx_pgd_@ECOCLIMAP_VERSION@_@DECADES@
   - sfx_pgd_teb_@SG_INPUT@
 
 prep:
@@ -27,6 +28,7 @@ prep:
   - ${prep_@BDMODEL@}
   - sfx_split_patch
   - sfx_prep
+  - sfx_prep_isba_@ECOCLIMAP_VERSION@
   - sfx_teb_@SG_INPUT@
 
 prep_lam:
@@ -40,5 +42,6 @@ forecast:
   - sfx_split_patch
   - sfx_treedrag
   - sfx_forecast
+  - sfx_forecast_@ECOCLIMAP_VERSION@
   - sfx_selected_output
   - sfx_teb_@SG_INPUT@

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/destination-earth-digital-twins/Deode-Prototype/tree/HEAD)
 
+### Added
+- Allow AROME CY48t3 to use ECOCLIMAP II through `pgd.ecoclimap_sg = false` (or the `modifications/pgd/use_ecoclimap2.toml` modification file), as done for CY50t2. CY48t3 keeps ECOCLIMAP-SG by default. [#PR](https://github.com/ACCORD-NWP/tactus/pull/PR)(@pardallio)
+
 ## [1.6.0] - 2026-12-21
 
 ### Added
