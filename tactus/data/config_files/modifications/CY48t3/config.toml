@@ -13,8 +13,8 @@
   rttov_coefdir = "@STATIC_DATA@/satellite/rtcoef_rttov12/harm_coef/"
 
 [submission]
-  bindir = "@INSTALL_DIR@/@CYCLE@/@IAL_VERSION@/bin"
-  bindir_gl = "@INSTALL_DIR@/gl/@COMPILER@/@GL_VERSION@/bin/"
+  bindir = "@INSTALL_DIR_CY49T2@/@CYCLE@/@IAL_VERSION@/bin"
+  bindir_gl = "@INSTALL_DIR_CY49T2@/gl/@COMPILER@/@GL_VERSION@/bin/"
   compiler = ""
   precision = ""
 
